@@ -17,7 +17,7 @@ Kenya ranks among the world's highest countries for TikTok news consumption, wit
 
 ## Live Dashboard
 
-**[View the interactive data dashboard →](https://yourusername.github.io/tiktok-kenya-research)**
+**[View the interactive data dashboard →](https://github.com/r0sh1ddy/Tiktok-News-Consumption-Among-Young-Kenyans/blob/main/Data_Dashboard.html)**
 
 The dashboard covers six areas: Platform Overview, Demographics, Content Performance, Trust & Credibility, Engagement Benchmarks, and the Strategic Gap.
 
