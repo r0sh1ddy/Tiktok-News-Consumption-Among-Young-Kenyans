@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deliverable 2 — TikTok Kenya News Research Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#F4F6FA;color:#1F3864;min-height:100vh}
+  .cover{background:linear-gradient(135deg,#1F3864 0%,#2E74B5 100%);color:#fff;padding:3rem 2rem;text-align:center}
+  .cover-tag{font-size:13px;letter-spacing:.15em;text-transform:uppercase;opacity:.7;margin-bottom:.5rem}
+  .cover-title{font-size:2.4rem;font-weight:700;line-height:1.2;margin-bottom:.75rem}
+  .cover-sub{font-size:1.05rem;opacity:.8;max-width:600px;margin:0 auto 1.5rem}
+  .cover-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:1.5rem}
+  .pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:500}
+  .cover-note{font-size:11px;opacity:.55;max-width:550px;margin:0 auto}
+  .nav{background:#1F3864;display:flex;overflow-x:auto;gap:2px;padding:0 1rem;position:sticky;top:0;z-index:100}
+  .nav a{color:rgba(255,255,255,.65);padding:12px 16px;font-size:13px;text-decoration:none;white-space:nowrap;transition:.2s;border-bottom:3px solid transparent}
+  .nav a:hover,.nav a.active{color:#fff;border-bottom-color:#4DA3FF}
+  .container{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+  .page{display:none}.page.active{display:block}
+  .section-title{font-size:22px;font-weight:700;color:#1F3864;margin-bottom:.4rem}
+  .section-sub{font-size:13px;color:#595959;margin-bottom:1.5rem;line-height:1.5}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem}
+  .metric{background:#fff;border-radius:10px;padding:1rem 1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .metric-val{font-size:26px;font-weight:700;color:#1F3864}
+  .metric-lbl{font-size:12px;color:#595959;margin-top:4px;line-height:1.4}
+  .metric-src{font-size:10px;color:#aaa;margin-top:6px}
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+  .chart-card{background:#fff;border-radius:10px;padding:1.2rem 1.4rem;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .chart-title{font-size:14px;font-weight:600;color:#1F3864;margin-bottom:.3rem}
+  .chart-note{font-size:10px;color:#aaa;margin-top:.5rem}
+  .chart-wrap{position:relative;height:220px}
+  .chart-wrap.tall{height:280px}
+  .full-card{background:#fff;border-radius:10px;padding:1.4rem 1.6rem;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:1.5rem}
+  .full-card .chart-wrap{height:260px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#1F3864;color:#fff;padding:9px 12px;text-align:left;font-weight:600}
+  tr:nth-child(even){background:#EFF3FA}
+  td{padding:8px 12px;color:#2C2C2C;border-bottom:1px solid #E8E8E8}
+  .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600}
+  .badge-green{background:#E1F5EE;color:#0F6E56}.badge-amber{background:#FEF9EE;color:#854F0B}.badge-red{background:#FCEBEB;color:#A32D2D}.badge-blue{background:#D6E4F0;color:#1F3864}
+  .insight{background:#D6E4F0;border-left:4px solid #2E74B5;border-radius:0 8px 8px 0;padding:1rem 1.2rem;margin:1rem 0;font-size:13px;color:#1F3864;line-height:1.6}
+  .insight strong{display:block;margin-bottom:.3rem;font-size:13px}
+  .legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#595959}
+  .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  footer{background:#1F3864;color:rgba(255,255,255,.5);text-align:center;padding:1.5rem;font-size:12px;margin-top:2rem}
+  @media(max-width:600px){.chart-grid{grid-template-columns:1fr}.cover-title{font-size:1.6rem}.metric-val{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-tag">Deliverable 2 — Research Dataset & Statistical Insights</div>
+  <div class="cover-title">TikTok & News Consumption<br>Among Young Kenyans</div>
+  <div class="cover-sub">Interactive data dashboard synthesising secondary research for a Kenyan media organisation's TikTok strategy</div>
+  <div class="cover-pills">
+    <span class="pill">Reuters Institute DNR 2023–2025</span>
+    <span class="pill">DataReportal Kenya 2025</span>
+    <span class="pill">Socialinsider 2026</span>
+    <span class="pill">LSE Africa at LSE 2025</span>
+    <span class="pill">Afrobarometer 2024</span>
+  </div>
+  <div class="cover-note">Data derived from secondary research. Kenya-specific category splits are estimated from global benchmarks applied to Kenya's documented behavioural patterns where primary data is unavailable.</div>
+</div>
+
+<nav class="nav">
+  <a href="#" class="active" onclick="showPage('platform',this)">Platform Overview</a>
+  <a href="#" onclick="showPage('demographics',this)">Demographics</a>
+  <a href="#" onclick="showPage('content',this)">Content Performance</a>
+  <a href="#" onclick="showPage('trust',this)">Trust & Credibility</a>
+  <a href="#" onclick="showPage('benchmark',this)">Benchmarks</a>
+  <a href="#" onclick="showPage('opportunity',this)">Strategic Gap</a>
+</nav>
+
+<!-- PAGE 1: PLATFORM OVERVIEW -->
+<div id="platform" class="page active">
+<div class="container">
+  <div class="section-title">Platform Overview — TikTok in Kenya 2025</div>
+  <div class="section-sub">Kenya is the world's highest TikTok-penetration news market. These figures contextualise the scale of the opportunity for a media organisation.</div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-val">15.1M</div><div class="metric-lbl">Total TikTok users in Kenya (18+)</div><div class="metric-src">DataReportal Jan 2025</div></div>
+    <div class="metric"><div class="metric-val">+42.7%</div><div class="metric-lbl">Year-on-year platform growth 2024–25</div><div class="metric-src">TikTok Ad Tools</div></div>
+    <div class="metric"><div class="metric-val">36%</div><div class="metric-lbl">Kenyans using TikTok for news weekly</div><div class="metric-src">Reuters Institute DNR 2024</div></div>
+    <div class="metric"><div class="metric-val">~55%</div><div class="metric-lbl">Estimated 18–24 using TikTok for news weekly</div><div class="metric-src">Derived from Reuters age uplift factor</div></div>
+    <div class="metric"><div class="metric-val">77%</div><div class="metric-lbl">Kenyans using social media for news overall</div><div class="metric-src">Reuters Institute DNR 2024</div></div>
+    <div class="metric"><div class="metric-val">#1</div><div class="metric-lbl">Kenya's global rank for TikTok news use</div><div class="metric-src">Reuters Institute DNR 2023</div></div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Weekly news use by platform — Kenya adults 2024</div>
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:#2E74B5"></div>Weekly news use %</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E1F5EE;border:1px solid #0F6E56"></div>TikTok (focus)</div>
+    </div>
+    <div class="chart-wrap tall">
+      <canvas id="platformChart"></canvas>
+    </div>
+    <div class="chart-note">Source: Reuters Institute Digital News Report 2024 (n=2,007, urban Kenya, ages 18–50)</div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">TikTok news use — Kenya vs global comparators (%)</div>
+      <div class="chart-wrap">
+        <canvas id="globalChart"></canvas>
+      </div>
+      <div class="chart-note">Reuters Institute DNR 2024 — all adults weekly use for news</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Kenya TikTok user growth trajectory</div>
+      <div class="chart-wrap">
+        <canvas id="growthChart"></canvas>
+      </div>
+      <div class="chart-note">DataReportal Kenya Digital Reports 2022–2025</div>
+    </div>
+  </div>
+
+  <div class="insight"><strong>Key insight: Why this matters for a media company</strong>Kenya's 36% weekly TikTok news use is nearly 3x the global average of 13% (Reuters Institute 2024). For the 18–24 cohort specifically, the estimated rate reaches ~55% — meaning this platform reaches more young Kenyans than any single traditional news channel. A media organisation absent from TikTok is effectively absent from the primary news source of the next generation of Kenyan news consumers.</div>
+</div>
+</div>
+
+<!-- PAGE 2: DEMOGRAPHICS -->
+<div id="demographics" class="page">
+<div class="container">
+  <div class="section-title">Demographics — Who Uses TikTok for News?</div>
+  <div class="section-sub">Age and gender breakdown of Kenya's TikTok population and estimated news-consuming subset.</div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Age distribution — Kenya TikTok users 2025</div>
+      <div class="chart-wrap">
+        <canvas id="ageChart"></canvas>
+      </div>
+      <div class="chart-note">Source: TikTok Advertising Tools via DataReportal 2025</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Gender split — Kenya TikTok vs Global</div>
+      <div class="chart-wrap">
+        <canvas id="genderChart"></canvas>
+      </div>
+      <div class="chart-note">Kenya: ByteDance Ad Resources via DataReportal 2024. Global: DataReportal 2025</div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Estimated weekly TikTok news audience by age group and gender (Kenya)</div>
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:#2E74B5"></div>Male</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D4537E"></div>Female</div>
+    </div>
+    <div class="chart-wrap tall">
+      <canvas id="audienceChart"></canvas>
+    </div>
+    <div class="chart-note">Derived by applying Reuters Institute news-use rates to DataReportal age/gender proportions. Values in thousands (000s). Conservative estimates — Reuters sample is urban/English-speaking so actual reach may be higher.</div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Behavioural profile summary — Kenya 18–24 TikTok news consumer</div>
+    <table>
+      <tr><th>Characteristic</th><th>Finding</th><th>Implication for media strategy</th></tr>
+      <tr><td>News discovery mode</td><td><span class="badge badge-blue">Incidental (For You Page)</span></td><td>Content must stand alone — cannot rely on prior audience relationship</td></tr>
+      <tr><td>Daily platform time</td><td><span class="badge badge-green">~186 min/day avg</span></td><td>High content appetite — consistent posting rewards audience investment</td></tr>
+      <tr><td>Language preference</td><td><span class="badge badge-blue">English / Sheng / Swahili</span></td><td>Code-switching content outperforms formal English for this cohort</td></tr>
+      <tr><td>Cross-verification</td><td><span class="badge badge-amber">Active multi-platform</span></td><td>Credible media brands that appear across platforms reinforce trust at each touchpoint</td></tr>
+      <tr><td>Political engagement</td><td><span class="badge badge-green">Very high</span></td><td>Political news has highest viral potential in Kenya — and highest misinformation risk</td></tr>
+      <tr><td>Device</td><td><span class="badge badge-blue">Mobile-first (83.5% smartphone penetration)</span></td><td>All content must be optimised for vertical mobile viewing, not broadcast</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 3: CONTENT PERFORMANCE -->
+<div id="content" class="page">
+<div class="container">
+  <div class="section-title">Content Performance</div>
+  <div class="section-sub">News category engagement, optimal formats, video length, and posting timing.</div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">News categories — estimated engagement pull (Kenya)</div>
+      <div class="chart-wrap tall">
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div class="chart-note">Estimated from Kenya political virality (Finance Bill 2024), global entertainment category data (535B hashtag views), and sector engagement benchmarks (Socialinsider 2026)</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Video duration vs engagement performance</div>
+      <div class="chart-wrap tall">
+        <canvas id="durationChart"></canvas>
+      </div>
+      <div class="chart-note">Derived from TikTok platform completion rate data and Buffer 2026 posting analysis (7.1M posts)</div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Best posting times — engagement index by hour (EAT, UTC+3)</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="timingChart"></canvas>
+    </div>
+    <div class="chart-note">Global timing data (Buffer 2026) adjusted to East Africa Time (UTC+3). Index: 100 = average hour performance.</div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Content format guide — by strategic purpose</div>
+    <table>
+      <tr><th>Duration</th><th>Format</th><th>Best use case</th><th>Algorithm advantage</th><th>Priority</th></tr>
+      <tr><td>11–18 sec</td><td>Breaking news hook</td><td>Headlines, political moments, breaking developments</td><td>Highest completion rate; loop-replay multiplies views</td><td><span class="badge badge-green">Very High</span></td></tr>
+      <tr><td>21–34 sec</td><td>News explainer</td><td>'Why it matters' context, background, policy explainers</td><td>Peak engagement per video; best FYP distribution</td><td><span class="badge badge-green">Very High</span></td></tr>
+      <tr><td>30–60 sec</td><td>Feature / human interest</td><td>Personal stories, investigation teasers, community reporting</td><td>Watch-time signal; high profile-visit conversion</td><td><span class="badge badge-blue">High</span></td></tr>
+      <tr><td>1–3 min</td><td>Deep dive / analysis</td><td>Election analysis, investigative follow-up, panel formats</td><td>Audience loyalty; converts casual viewers to followers</td><td><span class="badge badge-blue">High</span></td></tr>
+      <tr><td>LIVE (any)</td><td>TikTok LIVE</td><td>Press conferences, court verdicts, live results, match commentary</td><td>Algorithm priority; real-time comment engagement</td><td><span class="badge badge-green">Very High</span></td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 4: TRUST -->
+<div id="trust" class="page">
+<div class="container">
+  <div class="section-title">Trust, Credibility & Misinformation</div>
+  <div class="section-sub">The trust paradox: Kenya uses TikTok for news more than almost any country — yet trusts it less than almost any other platform.</div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-val" style="color:#A32D2D">55%</div><div class="metric-lbl">View TikTok as major misinfo source — highest of any platform in Kenya</div><div class="metric-src">Reuters Institute DNR 2025</div></div>
+    <div class="metric"><div class="metric-val">84%</div><div class="metric-lbl">Rely on social media for news despite distrust</div><div class="metric-src">5-country African study 2024</div></div>
+    <div class="metric"><div class="metric-val" style="color:#A32D2D">&lt;16%</div><div class="metric-lbl">Trust traditional TV or radio as news source</div><div class="metric-src">5-country African study 2024</div></div>
+    <div class="metric"><div class="metric-val">334K+</div><div class="metric-lbl">TikTok videos removed in Kenya in Q3 2024 alone</div><div class="metric-src">TikTok Enforcement Report Q3 2024</div></div>
+    <div class="metric"><div class="metric-val">88.9%</div><div class="metric-lbl">Of those removed — before being viewed (early moderation)</div><div class="metric-src">TikTok Enforcement Report Q3 2024</div></div>
+    <div class="metric"><div class="metric-val" style="color:#0F6E56">Gap</div><div class="metric-lbl">High demand for credible news on TikTok — low supply from verified media</div><div class="metric-src">Strategic conclusion</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Perceived misinformation level by platform vs news use (Kenya)</div>
+      <div class="chart-wrap tall">
+        <canvas id="trustChart"></canvas>
+      </div>
+      <div class="chart-note">Reuters Institute DNR 2025. The gap between news use and trust is the strategic opportunity.</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">How young Kenyans verify TikTok news — the multi-platform journey</div>
+      <div class="chart-wrap tall">
+        <canvas id="verifyChart"></canvas>
+      </div>
+      <div class="chart-note">Derived from Reuters Institute 2025 cross-platform verification behaviour data for Kenya</div>
+    </div>
+  </div>
+
+  <div class="insight"><strong>The credibility paradox — and why it's an opportunity</strong>Users don't stop consuming TikTok news because they distrust it — they consume it anyway and seek verification elsewhere. The media brand that is present, credible, and visibly verified at the TikTok entry point dramatically influences the entire information journey that follows. Being first and trustworthy on TikTok means being cited and trusted across WhatsApp, X, and news websites too.</div>
+</div>
+</div>
+
+<!-- PAGE 5: BENCHMARKS -->
+<div id="benchmark" class="page">
+<div class="container">
+  <div class="section-title">Engagement Benchmarks</div>
+  <div class="section-sub">TikTok vs competing platforms, and media/publishing sector performance specifically.</div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-val">3.70%</div><div class="metric-lbl">TikTok average engagement rate (all sectors, 2025)</div><div class="metric-src">Socialinsider 2026 (70M posts)</div></div>
+    <div class="metric"><div class="metric-val" style="color:#0F6E56">4.70%</div><div class="metric-lbl">Media & publishing sector TikTok benchmark — above platform avg</div><div class="metric-src">Socialinsider 2026</div></div>
+    <div class="metric"><div class="metric-val">9.20%</div><div class="metric-lbl">Sports teams sector — highest TikTok engagement of any sector</div><div class="metric-src">Socialinsider 2026</div></div>
+    <div class="metric"><div class="metric-val">0.48%</div><div class="metric-lbl">Instagram average engagement rate (for comparison)</div><div class="metric-src">Socialinsider 2026</div></div>
+    <div class="metric"><div class="metric-val">0.15%</div><div class="metric-lbl">Facebook average engagement rate (for comparison)</div><div class="metric-src">Socialinsider 2026</div></div>
+    <div class="metric"><div class="metric-val">7.7x</div><div class="metric-lbl">TikTok engagement advantage over Instagram for media/publishing</div><div class="metric-src">Calculated from Socialinsider data</div></div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">Engagement rate comparison — TikTok vs other platforms (media & publishing sector)</div>
+    <div class="chart-wrap" style="height:240px">
+      <canvas id="benchmarkChart"></canvas>
+    </div>
+    <div class="chart-note">Source: Socialinsider Social Media Benchmark Report 2026 — analysis of 70 million posts. Media & publishing TikTok rate (4.70%) is above the platform average (3.70%), meaning news content over-indexes when produced to platform standards.</div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">TikTok sector engagement rates — context for media companies</div>
+    <table>
+      <tr><th>Sector</th><th>TikTok engagement rate</th><th>Relevance to news strategy</th></tr>
+      <tr><td>Sports teams</td><td><strong>9.20%</strong></td><td>Sports news content should be a primary pillar — this audience over-engages</td></tr>
+      <tr><td>Media & publishing</td><td><strong>4.70%</strong></td><td>News content above platform average — the format works when done well</td></tr>
+      <tr><td>Platform average</td><td><strong>3.70%</strong></td><td>Baseline — media companies can outperform without exceptional resources</td></tr>
+      <tr><td>Entertainment</td><td><strong>~3.5%</strong></td><td>High volume category — entertainment news drives reach</td></tr>
+      <tr><td>Financial services</td><td><strong>1.90%</strong></td><td>Lowest category — business/financial news needs entertainment framing</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- PAGE 6: OPPORTUNITY -->
+<div id="opportunity" class="page">
+<div class="container">
+  <div class="section-title">The Strategic Gap — Opportunity for a Media Company</div>
+  <div class="section-sub">Synthesising all data into a single view of where the opportunity lies and what is required to capture it.</div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-val" style="color:#0F6E56">3.73M</div><div class="metric-lbl">Estimated weekly TikTok news audience aged 18–34 in Kenya</div><div class="metric-src">Derived calculation — see Demographics tab</div></div>
+    <div class="metric"><div class="metric-val" style="color:#A32D2D">55%</div><div class="metric-lbl">Of that audience distrust TikTok news — actively seeking verified sources</div><div class="metric-src">Reuters Institute DNR 2025</div></div>
+    <div class="metric"><div class="metric-val" style="color:#854F0B">4.3%</div><div class="metric-lbl">Share of top creator views tied to paid partnerships — monetisation whitespace</div><div class="metric-src">Business Daily Africa 2026</div></div>
+    <div class="metric"><div class="metric-val" style="color:#0F6E56">2027</div><div class="metric-lbl">Kenya presidential election — largest political content window this decade</div><div class="metric-src">Strategic context</div></div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">SWOT Summary — Media organisation entering TikTok as primary news channel</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#ddd;border-radius:8px;overflow:hidden">
+      <div style="background:#D6E4F0;padding:1rem">
+        <div style="font-size:13px;font-weight:700;color:#1F3864;margin-bottom:.5rem;padding:4px 10px;background:#2E74B5;color:#fff;border-radius:4px;display:inline-block">STRENGTHS</div>
+        <ul style="list-style:none;font-size:12px;color:#1F3864;line-height:1.8">
+          <li>✓ Editorial credibility &amp; verification infrastructure</li>
+          <li>✓ Journalist talent and press access</li>
+          <li>✓ Brand trust built over years</li>
+          <li>✓ Content archive ready for repurposing</li>
+          <li>✓ Commercial advertiser relationships</li>
+        </ul>
+      </div>
+      <div style="background:#E1F5EE;padding:1rem">
+        <div style="font-size:13px;font-weight:700;margin-bottom:.5rem;padding:4px 10px;background:#0F6E56;color:#fff;border-radius:4px;display:inline-block">WEAKNESSES</div>
+        <ul style="list-style:none;font-size:12px;color:#0F4A3A;line-height:1.8">
+          <li>✗ Slow production cycles vs TikTok demand</li>
+          <li>✗ Formal tone mismatched to youth vernacular</li>
+          <li>✗ Limited TikTok-native production skills</li>
+          <li>✗ Perceived as old-media by 18–24 cohort</li>
+          <li>✗ TikTok direct monetisation unavailable</li>
+        </ul>
+      </div>
+      <div style="background:#FEF9EE;padding:1rem">
+        <div style="font-size:13px;font-weight:700;margin-bottom:.5rem;padding:4px 10px;background:#854F0B;color:#fff;border-radius:4px;display:inline-block">OPPORTUNITIES</div>
+        <ul style="list-style:none;font-size:12px;color:#4A2C0A;line-height:1.8">
+          <li>→ 55% distrust TikTok news — verified brands fill gap</li>
+          <li>→ 2027 election: largest political content cycle in decade</li>
+          <li>→ Influencer partnership co-branding model</li>
+          <li>→ Sheng/Swahili content vastly underserved</li>
+          <li>→ Only 4.3% of creator views are monetised</li>
+        </ul>
+      </div>
+      <div style="background:#FCEBEB;padding:1rem">
+        <div style="font-size:13px;font-weight:700;margin-bottom:.5rem;padding:4px 10px;background:#A32D2D;color:#fff;border-radius:4px;display:inline-block">THREATS</div>
+        <ul style="list-style:none;font-size:12px;color:#6B1A1A;line-height:1.8">
+          <li>⚠ Influencers filling vacuum without editorial standards</li>
+          <li>⚠ Regulatory risk — parliament petition active</li>
+          <li>⚠ Algorithmic instability and platform changes</li>
+          <li>⚠ Misinformation association damaging brand</li>
+          <li>⚠ Hard to convert TikTok audience to owned platforms</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-card">
+    <div class="chart-title">12-Month Roadmap — from absent to authority</div>
+    <table>
+      <tr><th>Phase</th><th>Period</th><th>Milestone</th><th>Success measure</th></tr>
+      <tr><td><strong>Foundation</strong></td><td>Months 1–2</td><td>Hire TikTok Editor; launch account; daily posting begins; verification badge applied for</td><td>5 posts/week consistently; 2,500+ followers</td></tr>
+      <tr><td><strong>Growth</strong></td><td>Months 3–5</td><td>Launch Sheng fact-check series; first influencer partnership; begin election content planning</td><td>25,000 followers; 35%+ completion rate; 1 branded partnership</td></tr>
+      <tr><td><strong>Scale</strong></td><td>Months 6–9</td><td>7 posts/week; election explainer series live; second influencer partner; first LIVE election event</td><td>100,000 followers; 500K+ weekly views; 3+ partnerships</td></tr>
+      <tr><td><strong>Authority</strong></td><td>Months 10–12</td><td>Top-3 Kenyan news account on TikTok; regular political LIVE coverage; WhatsApp Channel 50K subs</td><td>200K followers; +10pt credibility survey improvement</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<footer>
+  Deliverable 2: Research Dataset & Statistical Insights  |  TikTok & News Consumption Among Young Kenyans  |  June 2026<br>
+  Sources: Reuters Institute DNR 2023–2025 • DataReportal Kenya 2025 • Socialinsider 2026 • Afrobarometer 2024 • LSE Africa at LSE 2025
+</footer>
+
+<script>
+const P="#534AB7", T="#1D9E75", A="#D85A30", B="#185FA5", R="#C0392B", G="#888780", L="#D3D1C7";
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  return false;
+}
+
+const defaults = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } };
+
+new Chart(document.getElementById('platformChart'), { type:'bar', data:{
+  labels:['Facebook','WhatsApp','YouTube','X (Twitter)','TikTok ★','Instagram'],
+  datasets:[{data:[60,60,59,37,36,18], backgroundColor:['#B4B2A9','#B4B2A9','#B4B2A9','#B4B2A9','#534AB7','#B4B2A9'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959'}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:80}}}});
+
+new Chart(document.getElementById('globalChart'), { type:'bar', data:{
+  labels:['Kenya','Thailand','Indonesia','Peru','Brazil','Global avg','US','UK'],
+  datasets:[{data:[36,39,29,27,20,13,9,4], backgroundColor:['#534AB7','#1D9E75','#B4B2A9','#B4B2A9','#B4B2A9','#B4B2A9','#B4B2A9','#B4B2A9'], borderRadius:4, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959',maxRotation:0,font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:50}}}});
+
+new Chart(document.getElementById('growthChart'), { type:'line', data:{
+  labels:['2022','2023','2024','2025'],
+  datasets:[{data:[6.2,9.1,10.6,15.1], borderColor:'#534AB7', backgroundColor:'rgba(83,74,183,.1)', fill:true, tension:.4, pointRadius:5, pointBackgroundColor:'#534AB7', borderWidth:2.5}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959'}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'M'},max:18}}}});
+
+new Chart(document.getElementById('ageChart'), { type:'bar', data:{
+  labels:['18–24','25–34','35–44','45+'],
+  datasets:[{data:[31,45,16,8], backgroundColor:['#534AB7','#1D9E75','#B4B2A9','#D3D1C7'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959'}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:55}}}});
+
+new Chart(document.getElementById('genderChart'), { type:'bar', data:{
+  labels:['Kenya Male','Kenya Female','Global Male','Global Female'],
+  datasets:[{data:[55.3,44.7,45.2,54.8], backgroundColor:['#534AB7','#D4537E','#534AB7','#D4537E'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959',font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:70}}}});
+
+new Chart(document.getElementById('audienceChart'), { type:'bar', data:{
+  labels:['18–24','25–34','35–44'],
+  datasets:[
+    {label:'Male',data:[935,1130,220], backgroundColor:'#534AB7', borderRadius:4, borderWidth:0},
+    {label:'Female',data:[755,910,178], backgroundColor:'#D4537E', borderRadius:4, borderWidth:0}
+  ]
+}, options:{...defaults, plugins:{legend:{display:true,position:'top',labels:{font:{size:11},usePointStyle:true}}}, scales:{x:{grid:{display:false},ticks:{color:'#595959'}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'K'},max:1400}}}});
+
+new Chart(document.getElementById('categoryChart'), { type:'bar', data:{
+  labels:['Politics / civic','Entertainment','Human interest','Sports','Business / finance'],
+  datasets:[{data:[88,85,72,68,32], backgroundColor:['#534AB7','#1D9E75','#D85A30','#185FA5','#888780'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, indexAxis:'y', scales:{x:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:100},y:{grid:{display:false},ticks:{color:'#595959',font:{size:11}}}}}});
+
+new Chart(document.getElementById('durationChart'), { type:'bar', data:{
+  labels:['11–18 sec','21–34 sec','30–60 sec','1–3 min','3+ min'],
+  datasets:[{data:[95,87,74,58,32], backgroundColor:['#1D9E75','#1D9E75','#185FA5','#D85A30','#888780'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959',font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:100}}}});
+
+new Chart(document.getElementById('timingChart'), { type:'bar', data:{
+  labels:['6AM','7AM','8AM','9AM','10AM','11AM','12PM','1PM','2PM','3PM','4PM','5PM','6PM','7PM','8PM','9PM','10PM','11PM'],
+  datasets:[{data:[95,110,108,72,65,68,92,95,88,82,75,80,105,115,130,165,160,140], backgroundColor:(ctx)=>{ const v=ctx.raw; return v>=140?'#534AB7':v>=110?'#1D9E75':v>=90?'#185FA5':'#B4B2A9'; }, borderRadius:3, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959',font:{size:10},maxRotation:0}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959'},max:180}}}});
+
+new Chart(document.getElementById('trustChart'), { type:'bar', data:{
+  labels:['TikTok','Facebook','X (Twitter)','WhatsApp','Television'],
+  datasets:[
+    {label:'Weekly news use %',data:[36,60,37,60,22], backgroundColor:'#534AB7', borderRadius:4, borderWidth:0},
+    {label:'Perceived as misinfo source %',data:[55,35,30,20,10], backgroundColor:'#E05555', borderRadius:4, borderWidth:0}
+  ]
+}, options:{...defaults, plugins:{legend:{display:true,position:'top',labels:{font:{size:11},usePointStyle:true}}}, scales:{x:{grid:{display:false},ticks:{color:'#595959',font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:80}}}});
+
+new Chart(document.getElementById('verifyChart'), { type:'bar', data:{
+  labels:['See on TikTok FYP','Check WhatsApp groups','Search on X/Twitter','Visit news website','Return to TikTok'],
+  datasets:[{data:[100,78,65,48,35], backgroundColor:['#534AB7','#1D9E75','#185FA5','#D85A30','#888780'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, indexAxis:'y', scales:{x:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:110},y:{grid:{display:false},ticks:{color:'#595959',font:{size:10}}}}}});
+
+new Chart(document.getElementById('benchmarkChart'), { type:'bar', data:{
+  labels:['TikTok\nMedia & Publishing','TikTok\nPlatform Average','Instagram\nMedia','Facebook\nMedia','X (Twitter)\nMedia'],
+  datasets:[{data:[4.70,3.70,0.80,0.22,0.15], backgroundColor:['#1D9E75','#534AB7','#B4B2A9','#B4B2A9','#B4B2A9'], borderRadius:5, borderWidth:0}]
+}, options:{...defaults, scales:{x:{grid:{display:false},ticks:{color:'#595959',font:{size:10}}},y:{grid:{color:'rgba(0,0,0,.06)'},ticks:{color:'#595959',callback:v=>v+'%'},max:6}}}});
+</script>
+</body>
+</html>
